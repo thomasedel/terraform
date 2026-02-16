@@ -13,7 +13,7 @@ resource "docker_image" "this" {
   keep_locally = false
 }
 
-# Création multiple via le paramètre count
+
 resource "docker_container" "this" {
   count      = var.container_count
   name       = "mon-instance-${count.index}"
@@ -21,9 +21,14 @@ resource "docker_container" "this" {
   memory     = var.memory_limit
   privileged = var.is_privileged
 
+  # Commande pour injecter le nom dans l'index.html puis lancer Nginx
+  command = [
+    "sh", "-c", 
+    "echo '<h1>Bienvenue sur le conteneur : mon-instance-${count.index}</h1>' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+  ]
+
   ports {
     internal = 80
-    # Calcul dynamique du port : port_de_départ + index actuel
     external = var.starting_port + count.index
   }
 }
